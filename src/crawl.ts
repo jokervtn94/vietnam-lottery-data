@@ -2,6 +2,7 @@ import { eachDate, addDays, todayVN } from "./dates.js";
 import { fetchDayHtml, sleep } from "./fetch.js";
 import { IncompleteDayError, parseMB, parseMultiStation } from "./parse.js";
 import { loadRegion, saveDraws } from "./store.js";
+import { isKnownNoDrawDay } from "./closures.js";
 import type { Region } from "./types.js";
 
 export interface CrawlOptions { regions: Region[]; from?: string; to?: string; delayMs: number; log?: (message: string) => void }
@@ -22,6 +23,7 @@ export async function crawl(options: CrawlOptions): Promise<CrawlSummary[]> {
     const summary: CrawlSummary = { region, days: 0, added: 0, changed: 0, incomplete: [], failed: [] };
     for (const date of eachDate(from, to)) {
       summary.days += 1;
+      if (isKnownNoDrawDay(region, date)) { log(`${region} ${date}: ngày nghỉ quay đã xác nhận, bỏ qua`); continue; }
       try {
         const html = await fetchDayHtml(region, date, { delayMs: options.delayMs });
         const draws = region === "MB" ? parseMB(html, date) : parseMultiStation(html, date, region);

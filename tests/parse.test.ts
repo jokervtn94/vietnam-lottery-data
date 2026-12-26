@@ -106,3 +106,12 @@ describe("store", () => {
     } finally { process.chdir(cwd); }
   });
 });
+
+describe("ngày nghỉ quay", () => {
+  it("chỉ ngày đã xác nhận mới được bỏ qua", async () => {
+    const { isKnownNoDrawDay } = await import("../src/closures");
+    expect(isKnownNoDrawDay("MB", "2026-02-17")).toBe(true);
+    expect(isKnownNoDrawDay("MB", "2026-02-20")).toBe(false);
+    expect(isKnownNoDrawDay("MN", "2026-02-17")).toBe(false);
+  });
+});

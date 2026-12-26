@@ -42,6 +42,8 @@ jobs:
           esac
           echo "region=$region" >> "$GITHUB_OUTPUT"
       - name: Crawl
+        id: crawl
+        continue-on-error: true
         run: |
           args="--region ${{ steps.pick.outputs.region }}"
           [ -n "${{ github.event.inputs.from }}" ] && args="$args --from ${{ github.event.inputs.from }}"
@@ -57,3 +59,8 @@ jobs:
           git commit -m "Cập nhật dữ liệu xổ số $(TZ=Asia/Ho_Chi_Minh date +%F)"
           git pull --rebase
           git push
+      - name: Báo lỗi nếu crawl có ngày thất bại
+        if: steps.crawl.outcome == 'failure'
+        run: |
+          echo "Crawl có ngày bị lỗi (xem log bước Crawl). Dữ liệu hợp lệ đã được commit ở bước trước."
+          exit 1
