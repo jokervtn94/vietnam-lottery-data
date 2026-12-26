@@ -2,10 +2,7 @@ name: Crawl kết quả xổ số
 
 on:
   schedule:
-    - cron: "0 10 * * *"   # 17:00 VN  - miền Nam (quay 16:15)
-    - cron: "45 10 * * *"  # 17:45 VN  - miền Trung (quay 17:15)
-    - cron: "0 12 * * *"   # 19:00 VN  - miền Bắc (quay 18:15)
-    - cron: "30 13 * * *"  # 20:30 VN  - quét cả 3 miền, vá ngày bị lỡ
+    - cron: "30 12 * * *"  # 19:30 giờ Việt Nam mỗi ngày, quét cả 3 miền (MN 16:15, MT 17:15, MB 18:15 đã quay xong)
   workflow_dispatch:
     inputs:
       region: { description: "mb | mt | mn | all", default: "all" }
@@ -31,21 +28,11 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      - name: Chọn miền theo lịch
-        id: pick
-        run: |
-          case "${{ github.event.schedule }}" in
-            "0 10 * * *") region=mn ;;
-            "45 10 * * *") region=mt ;;
-            "0 12 * * *") region=mb ;;
-            *) region="${{ github.event.inputs.region || 'all' }}" ;;
-          esac
-          echo "region=$region" >> "$GITHUB_OUTPUT"
       - name: Crawl
         id: crawl
         continue-on-error: true
         run: |
-          args="--region ${{ steps.pick.outputs.region }}"
+          args="--region ${{ github.event.inputs.region || 'all' }}"
           [ -n "${{ github.event.inputs.from }}" ] && args="$args --from ${{ github.event.inputs.from }}"
           [ -n "${{ github.event.inputs.to }}" ] && args="$args --to ${{ github.event.inputs.to }}"
           pnpm crawl $args

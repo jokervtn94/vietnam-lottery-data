@@ -24,7 +24,7 @@ pnpm report                                  # số kỳ, ngày thiếu, số đ
 Ngày chưa quay xong (còn `...`) bị bỏ qua và sẽ được vá ở lần chạy sau. Lỗi mạng/cấu trúc trang làm lệnh thoát mã 1 để job đỏ thay vì âm thầm thiếu dữ liệu.
 
 ## Tự động
-`.github/workflows/crawl.yml`: MN 17:00, MT 17:45, MB 19:00, quét lại cả 3 miền 20:30 (giờ VN); chạy tay được với `region/from/to` để backfill. Có commit dữ liệu mới thì bot tự đẩy lên `main`.
+`.github/workflows/crawl.yml`: 19:30 mỗi ngày (giờ VN) quét cả 3 miền, tự vá ngày bị lỡ (lùi 3 ngày); chạy tay được với `region/from/to` để backfill. Có commit dữ liệu mới thì bot tự đẩy lên `main`.
 
 ## Dùng trong engine
 Trong `luan-tu-tru-next`: `pnpm lottery:import <đường dẫn>/data/mn/2026.json` (nhận đúng schema này). Có thể gộp nhiều file.
