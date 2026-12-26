@@ -1,0 +1,59 @@
+name: Crawl kết quả xổ số
+
+on:
+  schedule:
+    - cron: "0 10 * * *"   # 17:00 VN  - miền Nam (quay 16:15)
+    - cron: "45 10 * * *"  # 17:45 VN  - miền Trung (quay 17:15)
+    - cron: "0 12 * * *"   # 19:00 VN  - miền Bắc (quay 18:15)
+    - cron: "30 13 * * *"  # 20:30 VN  - quét cả 3 miền, vá ngày bị lỡ
+  workflow_dispatch:
+    inputs:
+      region: { description: "mb | mt | mn | all", default: "all" }
+      from: { description: "Từ ngày YYYY-MM-DD (bỏ trống = tự xác định)", default: "" }
+      to: { description: "Đến ngày YYYY-MM-DD (bỏ trống = hôm nay giờ VN)", default: "" }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Chọn miền theo lịch
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 10 * * *") region=mn ;;
+            "45 10 * * *") region=mt ;;
+            "0 12 * * *") region=mb ;;
+            *) region="${{ github.event.inputs.region || 'all' }}" ;;
+          esac
+          echo "region=$region" >> "$GITHUB_OUTPUT"
+      - name: Crawl
+        run: |
+          args="--region ${{ steps.pick.outputs.region }}"
+          [ -n "${{ github.event.inputs.from }}" ] && args="$args --from ${{ github.event.inputs.from }}"
+          [ -n "${{ github.event.inputs.to }}" ] && args="$args --to ${{ github.event.inputs.to }}"
+          pnpm crawl $args
+      - run: pnpm validate
+      - name: Commit dữ liệu mới
+        run: |
+          git config user.name "lottery-data-bot"
+          git config user.email "lottery-data-bot@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "Không có dữ liệu mới"; exit 0; fi
+          git commit -m "Cập nhật dữ liệu xổ số $(TZ=Asia/Ho_Chi_Minh date +%F)"
+          git pull --rebase
+          git push

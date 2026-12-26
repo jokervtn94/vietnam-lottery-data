@@ -1,0 +1,17 @@
+{
+  "name": "vietnam-lottery-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Crawler tự động thu thập kết quả xổ số 3 miền theo đài, lưu JSON đã kiểm tra cấu trúc cho engine thống kê.",
+  "scripts": {
+    "crawl": "tsx src/cli.ts crawl",
+    "validate": "tsx src/cli.ts validate",
+    "report": "tsx src/cli.ts report",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "cheerio": "1.0.0" },
+  "devDependencies": { "@types/node": "^22.10.0", "tsx": "^4.19.0", "typescript": "^5.7.0", "vitest": "^3.0.0" },
+  "engines": { "node": ">=20" }
+}
